@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from sqlalchemy import text
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,13 +11,28 @@ from fastapi.staticfiles import StaticFiles
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 from .database import Base, SessionLocal, engine
-from .routers import assistant, catalog, inquiries
+from .routers import admin, assistant, catalog, inquiries, orders
 from .seed import seed_database
+
+
+def _migrate_sqlite_columns():
+    """Safely add newly introduced columns to existing SQLite tables."""
+    with engine.connect() as conn:
+        for ddl in [
+            "ALTER TABLE inquiries ADD COLUMN status VARCHAR(40) DEFAULT 'New'",
+            "ALTER TABLE inquiries ADD COLUMN admin_note TEXT DEFAULT ''",
+        ]:
+            try:
+                conn.execute(text(ddl))
+                conn.commit()
+            except Exception:
+                pass
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _migrate_sqlite_columns()
     db = SessionLocal()
     try:
         seed_database(db)
@@ -53,7 +69,14 @@ def health_check():
 
 app.include_router(catalog.router)
 app.include_router(inquiries.router)
+app.include_router(orders.router)
 app.include_router(assistant.router)
+app.include_router(admin.router)
+
+# Serve admin-uploaded images
+UPLOADS_DIR = Path(__file__).resolve().parent.parent / "uploads"
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
 
 # Serve built React frontend if present (production convenience)
 FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"

@@ -89,7 +89,12 @@ export default function Footer({ site }) {
       <div className="copyright-bar">
         <div className="container copyright-inner">
           <span>© {new Date().getFullYear()} BARON TECHNO PRODUCTS. All Rights Reserved.</span>
-          <span>Water Purification &amp; Automation Solutions • Secunderabad, Hyderabad</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+            <span>Water Purification &amp; Automation Solutions • Secunderabad, Hyderabad</span>
+            <Link to="/admin" style={{ color: '#5eead4', fontWeight: 600 }}>
+              Admin Portal
+            </Link>
+          </span>
         </div>
       </div>
     </>

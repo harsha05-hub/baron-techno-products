@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import React, { useCallback, useEffect, useState } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { api } from './api/client.js'
-import FloatingContact from './components/FloatingContact.jsx'
 import AiChatWidget from './components/AiChatWidget.jsx'
+import FloatingContact from './components/FloatingContact.jsx'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import ScrollToTop from './components/ScrollToTop.jsx'
 import AboutPage from './pages/AboutPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import DownloadsPage from './pages/DownloadsPage.jsx'
 import GalleryPage from './pages/GalleryPage.jsx'
@@ -18,21 +19,32 @@ import SparePartsPage from './pages/SparePartsPage.jsx'
 export default function App() {
   const [site, setSite] = useState(null)
   const [categories, setCategories] = useState([])
+  const location = useLocation()
+  const isAdmin = location.pathname.startsWith('/admin')
 
-  useEffect(() => {
-    let active = true
+  const reloadSite = useCallback(() => {
     Promise.all([api.getSite(), api.getCategories()])
       .then(([siteData, catsData]) => {
-        if (active) {
-          setSite(siteData)
-          setCategories(catsData)
-        }
+        setSite(siteData)
+        setCategories(catsData)
       })
       .catch(() => {})
-    return () => {
-      active = false
-    }
   }, [])
+
+  useEffect(() => {
+    reloadSite()
+  }, [reloadSite])
+
+  if (isAdmin) {
+    return (
+      <>
+        <ScrollToTop />
+        <Routes>
+          <Route path="/admin/*" element={<AdminPage onSiteUpdated={reloadSite} />} />
+        </Routes>
+      </>
+    )
+  }
 
   return (
     <div className="app-shell">

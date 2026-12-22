@@ -100,4 +100,33 @@ class Inquiry(Base):
     service = Column(String(200), default="")
     message = Column(Text, nullable=False)
     source = Column(String(80), default="contact")
+    status = Column(String(40), default="New")
+    admin_note = Column(Text, default="")
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id = Column(Integer, primary_key=True, index=True)
+    order_ref = Column(String(40), unique=True, index=True, nullable=False)
+    product_id = Column(Integer, ForeignKey("products.id", ondelete="SET NULL"), nullable=True)
+    product_name = Column(String(250), nullable=False)
+    model_code = Column(String(120), default="")
+    quantity = Column(Integer, default=1, nullable=False)
+    customer_name = Column(String(200), nullable=False)
+    phone = Column(String(50), nullable=False)
+    email = Column(String(200), default="")
+    address = Column(Text, nullable=False)
+    notes = Column(Text, default="")
+    status = Column(String(40), default="Pending", nullable=False)
+    admin_note = Column(Text, default="")
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class SiteSetting(Base):
+    __tablename__ = "site_settings"
+
+    key = Column(String(120), primary_key=True, index=True)
+    value_json = Column(Text, nullable=False)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))

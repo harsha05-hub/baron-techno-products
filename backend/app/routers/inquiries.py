@@ -73,6 +73,9 @@ def create_inquiry(payload: InquiryCreate, db: Session = Depends(get_db)):
     return inquiry
 
 
+from ..auth import require_admin
+
+
 @router.get("/inquiries", response_model=List[InquiryOut])
-def list_inquiries(db: Session = Depends(get_db)):
+def list_inquiries(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
     return db.query(Inquiry).order_by(Inquiry.created_at.desc()).limit(100).all()

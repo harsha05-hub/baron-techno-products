@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CheckCircle2, Download, Mail } from 'lucide-react'
+import { CheckCircle2, Download, Mail, ShoppingBag } from 'lucide-react'
 import { api } from '../api/client.js'
+import OrderModal from '../components/OrderModal.jsx'
 import ProductSidebar from '../components/ProductSidebar.jsx'
 import SmartImage from '../components/SmartImage.jsx'
 import Reveal from '../components/Reveal.jsx'
@@ -11,6 +12,7 @@ export default function ProductCategoryPage({ categories }) {
   const [category, setCategory] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [orderProduct, setOrderProduct] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -125,8 +127,15 @@ export default function ProductCategoryPage({ categories }) {
                                 </ul>
                               )}
                               <div className="card-actions">
+                                <button
+                                  type="button"
+                                  className="btn btn-accent btn-sm"
+                                  onClick={() => setOrderProduct(prod)}
+                                >
+                                  <ShoppingBag size={13} /> Order Online
+                                </button>
                                 <Link to="/contact" className="btn btn-primary btn-sm">
-                                  Enquire Now
+                                  Enquire
                                 </Link>
                                 {prod.brochure_url && (
                                   <a
@@ -201,6 +210,7 @@ export default function ProductCategoryPage({ categories }) {
           />
         </div>
       </section>
+      <OrderModal product={orderProduct} onClose={() => setOrderProduct(null)} />
     </>
   )
 }

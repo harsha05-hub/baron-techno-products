@@ -21,7 +21,7 @@ from ..schemas import (
     ProductOut,
     SparePartOut,
 )
-from ..seed import SITE_INFO
+from ..settings_store import get_effective_site_info
 
 router = APIRouter(prefix="/api", tags=["catalog"])
 
@@ -61,7 +61,7 @@ def get_site_info(db: Session = Depends(get_db)):
         if c.show_in_footer
     ]
     return {
-        **SITE_INFO,
+        **get_effective_site_info(db),
         "nav_categories": nav_categories,
         "footer_categories": footer_categories,
     }
@@ -75,7 +75,7 @@ def get_about_info(db: Session = Depends(get_db)):
         .all()
     )
     return {
-        **SITE_INFO["about"],
+        **get_effective_site_info(db)["about"],
         "certificates": [CertificateOut.model_validate(c).model_dump() for c in certs],
     }
 

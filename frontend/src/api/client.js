@@ -62,4 +62,105 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  createOrder: (payload) =>
+    request('/api/orders', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+}
+
+const ADMIN_TOKEN_KEY = 'btp_admin_token'
+
+export const adminAuth = {
+  getToken: () => localStorage.getItem(ADMIN_TOKEN_KEY) || '',
+  setToken: (token) => localStorage.setItem(ADMIN_TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(ADMIN_TOKEN_KEY),
+}
+
+function adminReq(path, options = {}) {
+  const token = adminAuth.getToken()
+  return request(path, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+}
+
+export const adminApi = {
+  login: (mobile, password) =>
+    request('/api/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ mobile, password }),
+    }),
+  me: () => adminReq('/api/admin/me'),
+  overview: () => adminReq('/api/admin/overview'),
+  uploadImage: (filename, dataBase64) =>
+    adminReq('/api/admin/upload', {
+      method: 'POST',
+      body: JSON.stringify({ filename, data_base64: dataBase64 }),
+    }),
+
+  listInquiries: (status) =>
+    adminReq(`/api/admin/inquiries${status && status !== 'All' ? `?status_filter=${encodeURIComponent(status)}` : ''}`),
+  updateInquiry: (id, data) =>
+    adminReq(`/api/admin/inquiries/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteInquiry: (id) =>
+    adminReq(`/api/admin/inquiries/${id}`, { method: 'DELETE' }),
+
+  listOrders: (status) =>
+    adminReq(`/api/admin/orders${status && status !== 'All' ? `?status_filter=${encodeURIComponent(status)}` : ''}`),
+  updateOrder: (id, data) =>
+    adminReq(`/api/admin/orders/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteOrder: (id) =>
+    adminReq(`/api/admin/orders/${id}`, { method: 'DELETE' }),
+
+  listProducts: () => adminReq('/api/admin/products'),
+  createProduct: (data) =>
+    adminReq('/api/admin/products', { method: 'POST', body: JSON.stringify(data) }),
+  updateProduct: (id, data) =>
+    adminReq(`/api/admin/products/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteProduct: (id) =>
+    adminReq(`/api/admin/products/${id}`, { method: 'DELETE' }),
+
+  listCategories: () => adminReq('/api/admin/categories'),
+  updateCategory: (id, data) =>
+    adminReq(`/api/admin/categories/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+
+  listSpares: () => adminReq('/api/admin/spares'),
+  createSpare: (data) =>
+    adminReq('/api/admin/spares', { method: 'POST', body: JSON.stringify(data) }),
+  updateSpare: (id, data) =>
+    adminReq(`/api/admin/spares/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteSpare: (id) =>
+    adminReq(`/api/admin/spares/${id}`, { method: 'DELETE' }),
+
+  listGallery: () => adminReq('/api/admin/gallery'),
+  createGallery: (data) =>
+    adminReq('/api/admin/gallery', { method: 'POST', body: JSON.stringify(data) }),
+  updateGallery: (id, data) =>
+    adminReq(`/api/admin/gallery/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteGallery: (id) =>
+    adminReq(`/api/admin/gallery/${id}`, { method: 'DELETE' }),
+
+  listDownloads: () => adminReq('/api/admin/downloads'),
+  createDownload: (data) =>
+    adminReq('/api/admin/downloads', { method: 'POST', body: JSON.stringify(data) }),
+  updateDownload: (id, data) =>
+    adminReq(`/api/admin/downloads/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteDownload: (id) =>
+    adminReq(`/api/admin/downloads/${id}`, { method: 'DELETE' }),
+
+  listCertificates: () => adminReq('/api/admin/certificates'),
+  createCertificate: (data) =>
+    adminReq('/api/admin/certificates', { method: 'POST', body: JSON.stringify(data) }),
+  updateCertificate: (id, data) =>
+    adminReq(`/api/admin/certificates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteCertificate: (id) =>
+    adminReq(`/api/admin/certificates/${id}`, { method: 'DELETE' }),
+
+  getSettings: () => adminReq('/api/admin/settings'),
+  updateSettings: (data) =>
+    adminReq('/api/admin/settings', { method: 'PUT', body: JSON.stringify(data) }),
 }

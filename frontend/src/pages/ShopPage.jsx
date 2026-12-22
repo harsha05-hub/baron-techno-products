@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ShoppingBag } from 'lucide-react'
+import OrderModal from '../components/OrderModal.jsx'
 import SmartImage from '../components/SmartImage.jsx'
 import Reveal from '../components/Reveal.jsx'
 
@@ -32,6 +33,7 @@ const SHOP_CARDS = [
 ]
 
 export default function ShopPage({ categories = [] }) {
+  const [orderProduct, setOrderProduct] = useState(null)
   return (
     <>
       <section className="page-banner">
@@ -65,11 +67,15 @@ export default function ShopPage({ categories = [] }) {
                     <h4>{card.title}</h4>
                     <p>{card.description}</p>
                     <div className="card-actions">
+                      <button
+                        type="button"
+                        className="btn btn-accent btn-sm"
+                        onClick={() => setOrderProduct({ name: card.title, model_code: '' })}
+                      >
+                        <ShoppingBag size={13} /> Order Online
+                      </button>
                       <Link to={`/products/${card.slug}`} className="btn btn-primary btn-sm">
                         View Models <ArrowRight size={14} />
-                      </Link>
-                      <Link to="/contact" className="btn btn-outline btn-sm">
-                        Get Quote
                       </Link>
                     </div>
                   </div>
@@ -103,6 +109,7 @@ export default function ShopPage({ categories = [] }) {
           )}
         </div>
       </section>
+      <OrderModal product={orderProduct} onClose={() => setOrderProduct(null)} />
     </>
   )
 }

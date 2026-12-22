@@ -8,6 +8,7 @@ venv/
 env/
 backend/.env
 backend/*.db
+backend/uploads/
 
 # Node / React
 frontend/node_modules/
